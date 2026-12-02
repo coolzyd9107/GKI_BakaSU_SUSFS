@@ -36,6 +36,11 @@ jobs:
       - name: 增量更新并校验数据
         run: python scripts/update_data.py
 
+      # 数据更新后必须重新跑测试：否则数据变化导致的测试失败
+      # 只会在下一周的定时任务里暴露，形成「提交数据 → 测试失败」的死循环。
+      - name: 校验更新后的数据
+        run: python -m unittest discover -s tests -p 'test_*.py'
+
       - name: 验证全部构建矩阵
         run: |
           python -c 'import sys; sys.path.insert(0, "scripts"); from gki_fetch import TARGETS; from pathlib import Path; missing = [f"{android}/{kernel}" for android, kernel in TARGETS if not Path(f"data/{android}/{kernel}.json").is_file()]; sys.exit("Missing GKI data: " + ", ".join(missing) if missing else 0)'

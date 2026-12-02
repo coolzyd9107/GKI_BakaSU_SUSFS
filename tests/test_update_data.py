@@ -33,9 +33,31 @@ class ReleaseTagTests(unittest.TestCase):
             data, str(path), "android17", "6.18"
         )
         matrix = prepare_matrix.build_matrix(validated, deduplicate_sublevels=True)
+        self.assertTrue(matrix)
+        self.assertEqual({item["android_version"] for item in matrix}, {"android17"})
+        self.assertEqual({item["kernel_version"] for item in matrix}, {"6.18"})
+
+        # 2026-04 的起始目标是固定的，其余子版本由每周的数据更新推进，
+        # 因此这里校验矩阵结构，而不是写死会变化的子版本号。
+        monthly = [item for item in matrix if item["os_patch_level"] != "lts"]
         self.assertEqual(
-            [item["sub_level"] for item in matrix], ["20", "21", "32", "33"]
+            (monthly[0]["os_patch_level"], monthly[0]["sub_level"]),
+            ("2026-04", "20"),
         )
+        sublevels = [item["sub_level"] for item in monthly]
+        self.assertEqual(len(sublevels), len(set(sublevels)))
+        self.assertEqual(
+            set(sublevels),
+            {
+                entry["kernel"].rsplit(".", 1)[1]
+                for entry in validated["entries"]
+                if entry["date"] != "lts"
+            },
+        )
+
+        lts = matrix[-1]
+        self.assertEqual(lts["os_patch_level"], "lts")
+        self.assertEqual(f"6.18.{lts['sub_level']}", validated["lts"])
 
     def test_latest_revision_is_numeric_and_scoped_to_series(self) -> None:
         output = "\n".join(
@@ -267,6 +289,40 @@ class ReleaseTagTests(unittest.TestCase):
                 "date": "2024-05", "kernel": "5.15.148", "revision": "r25"
             }])
             self.assertEqual(data["lts"], "5.15.217")
+
+
+class MatrixTests(unittest.TestCase):
+    def test_deduplicate_keeps_first_monthly_target_and_appends_lts(self) -> None:
+        data = {
+            "android_version": "android16",
+            "kernel_version": "6.12",
+            "entries": [
+                {"date": "2025-06", "kernel": "6.12.30", "revision": "r2"},
+                {"date": "2025-07", "kernel": "6.12.30", "revision": "r1"},
+                {"date": "2025-08", "kernel": "6.12.41"},
+            ],
+            "lts": "6.12.50",
+        }
+        matrix = prepare_matrix.build_matrix(data, deduplicate_sublevels=True)
+        self.assertEqual(
+            [
+                (item["os_patch_level"], item["sub_level"], item["revision"])
+                for item in matrix
+            ],
+            [("2025-06", "30", "r2"), ("2025-08", "41", ""), ("lts", "50", "")],
+        )
+
+    def test_lts_is_appended_after_monthly_targets(self) -> None:
+        data = {
+            "android_version": "android15",
+            "kernel_version": "6.6",
+            "entries": [{"date": "2024-10", "kernel": "6.6.50"}],
+            "lts": "6.6.144",
+        }
+        matrix = prepare_matrix.build_matrix(data, deduplicate_sublevels=False)
+        self.assertEqual(
+            [item["os_patch_level"] for item in matrix], ["2024-10", "lts"]
+        )
 
 
 if __name__ == "__main__":
