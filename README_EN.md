@@ -92,7 +92,7 @@ Use this if you know your full kernel version, for example `uname -r` shows `6.6
 |---|---|---|
 | `build_kernel_version` | Check it (true) to use the version filter | Checked |
 | `kernel_version_filter` | The full kernel version | `6.6.92` |
-| `kernel_android_version` | For 6.x choose `auto`; for 5.10 choose `android12` / `android13`; for 5.15 choose `android13` / `android14` | `auto` |
+| `kernel_android_version` | For 6.x choose `auto`; for 5.10 / 5.15 `auto` picks the only KMI that contains the requested version, or choose one manually (5.10: `android12` / `android13`; 5.15: `android13` / `android14`) | `auto` |
 | `build_target` | Ignored in this mode; leaving the default `all` will not build everything | `all` |
 | `build_time` | Clear it, or enter `N` | Empty |
 | `release_type` | Keep `Actions` in a fork | `Actions` |
@@ -104,7 +104,7 @@ Use this if you know your full kernel version, for example `uname -r` shows `6.6
 
 > **Why can `build_target` be ignored?** Once `build_kernel_version` is checked, the main workflow takes the version-filter path and does not use `build_target`. Leaving it at `all` will not trigger a full build.
 
-If you see `kernel version not found in JSON`, the `data/` files do not contain that sublevel yet. Build the whole series with `6.6.X`, or wait for the weekly data sync. Do not guess a version that is not in the data.
+If the error lists available versions, the `data/` files do not contain that sublevel yet. Build the whole series with `6.6.X`, or wait for the weekly data sync. If it says the version belongs to another KMI (for example `android14`), switch `kernel_android_version` to that KMI or set it to `auto` so the workflow resolves it.
 
 If the same sublevel appears more than once in the JSON (common on 5.10 / 5.15), the filter uses the **first** record. To select a later patch month or a specific revision, use Option C.
 
@@ -212,7 +212,7 @@ If the phone does not boot, restore the boot image you backed up and do not keep
 | `build_target` | `all` | Select the one KMI for your device; it is single-select, so run the workflow separately for additional KMIs. Do not use `all` for a single phone. This is ignored in version-filter mode. |
 | `build_kernel_version` | `false` | Check it to filter by full kernel version and build only one version; `build_target` is then ignored. |
 | `kernel_version_filter` | Empty | A full version such as `6.6.92`, or `6.6.X` for the whole series (`X` is case-insensitive). Enter the bare version only: no `v`, no `-android15`, no suffix. It cannot be empty. |
-| `kernel_android_version` | `auto` | Use `auto` for 6.x. For 5.10 choose `android12` / `android13`; for 5.15 choose `android13` / `android14`. |
+| `kernel_android_version` | `auto` | For 6.x use `auto`. For 5.10 / 5.15, `auto` resolves the KMI that contains the requested version and reports ambiguous or missing versions; you can also pick one manually (5.10: `android12` / `android13`; 5.15: `android13` / `android14`). |
 | `release_type` | `Actions` | Keep `Actions` in a fork. `Pre-Release` / `Release` only publish from the release repository and only when version filtering is off; a fork does not create a Release. |
 | `change_log` | Empty | Used only in release notification text; it does not affect the build. |
 

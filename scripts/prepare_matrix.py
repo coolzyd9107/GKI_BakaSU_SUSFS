@@ -167,7 +167,14 @@ def build_matrix(
             )
 
     if kernel_filter and not matrix:
-        raise DataError(f"kernel version not found in JSON: {kernel_filter}")
+        known = [entry["kernel"] for entry in validated["entries"]]
+        if validated["lts"]:
+            known.append(validated["lts"])
+        nearby = "、".join(known[-4:])
+        raise DataError(
+            f"kernel version not found in JSON: {kernel_filter}"
+            f"（可用：{nearby}）"
+        )
     if kernel_filter and not wildcard:
         return matrix[:1]
 

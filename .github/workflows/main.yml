@@ -153,7 +153,7 @@ on:
         default: ""
         required: false
       kernel_android_version:
-        description: "Select the Android KMI for 5.10/5.15; leave as auto for 6.1 and later"
+        description: "KMI for 5.10/5.15; auto picks the KMI that contains the requested version (6.1+ maps automatically)"
         type: choice
         options:
           - auto
@@ -207,37 +207,10 @@ jobs:
           KERNEL_FILTER: ${{ inputs.kernel_version_filter }}
           ANDROID_CHOICE: ${{ inputs.kernel_android_version }}
         run: |
-          if [[ ! "$KERNEL_FILTER" =~ ^([0-9]+\.[0-9]+)\.([0-9]+|[xX])$ ]]; then
-            echo "::error::内核版本格式应为 6.6.66 或 6.6.X"
-            exit 1
-          fi
-          kernel_series="${BASH_REMATCH[1]}"
-          case "$kernel_series" in
-            5.10)
-              if [[ "$ANDROID_CHOICE" != android12 && "$ANDROID_CHOICE" != android13 ]]; then
-                echo "::error::5.10 有 Android 12 和 13 两个 KMI，请明确选择 android12 或 android13"
-                exit 1
-              fi
-              deduplicate=false ;;
-            5.15)
-              if [[ "$ANDROID_CHOICE" != android13 && "$ANDROID_CHOICE" != android14 ]]; then
-                echo "::error::5.15 有 Android 13 和 14 两个 KMI，请明确选择 android13 或 android14"
-                exit 1
-              fi
-              deduplicate=true ;;
-            6.1) android_version=android14; deduplicate=true ;;
-            6.6) android_version=android15; deduplicate=true ;;
-            6.12) android_version=android16; deduplicate=true ;;
-            6.18) android_version=android17; deduplicate=true ;;
-            *) echo "::error::不支持的内核系列: ${BASH_REMATCH[1]}"; exit 1 ;;
-          esac
-          if [[ "$kernel_series" == 5.10 || "$kernel_series" == 5.15 ]]; then
-            data_file="data/$ANDROID_CHOICE/$kernel_series.json"
-          else
-            data_file="data/$android_version/$kernel_series.json"
-          fi
-          echo "data_file=$data_file" >> "$GITHUB_OUTPUT"
-          echo "deduplicate_sublevels=$deduplicate" >> "$GITHUB_OUTPUT"
+          set -euo pipefail
+          output="$RUNNER_TEMP/select-target.out"
+          python scripts/select_target.py "$KERNEL_FILTER" "$ANDROID_CHOICE" | tee "$output"
+          grep -E '^(data_file|deduplicate_sublevels)=' "$output" >> "$GITHUB_OUTPUT"
 
   prepare-selected-matrix:
     needs: select-kernel-version

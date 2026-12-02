@@ -92,7 +92,7 @@ KMI 可以理解成 **Android 版本 + 内核系列**，例如 `android15-6.6`�
 |---|---|---|
 | `build_kernel_version` | 勾选（true），表示按版本筛选 | 勾选 |
 | `kernel_version_filter` | 完整内核版本 | `6.6.92` |
-| `kernel_android_version` | 6.x 选 `auto`；5.10 选 `android12` / `android13`；5.15 选 `android13` / `android14` | `auto` |
+| `kernel_android_version` | 6.x 选 `auto`；5.10 / 5.15 选 `auto` 会按版本自动匹配唯一的 KMI，也可以手动指定（5.10：`android12` / `android13`；5.15：`android13` / `android14`） | `auto` |
 | `build_target` | 会被忽略；保持默认 `all` 也不会全量构建 | `all` |
 | `build_time` | 清空，或填 `N` | 留空 |
 | `release_type` | fork 里保持 `Actions` | `Actions` |
@@ -212,7 +212,7 @@ GitHub 的 **Artifacts 下载下来是一个 ZIP**；只解压这一层，里面
 | `build_target` | `all` | 选设备对应的一个 KMI；一次只能选一个，多个 KMI 要分开跑。`all` 不要用于一台设备；版本筛选模式下这个参数会被忽略。 |
 | `build_kernel_version` | `false` | 勾选后按完整内核版本筛选，只编一个版本；此时 `build_target` 失效。 |
 | `kernel_version_filter` | 空 | 填完整版本，如 `6.6.92`；或 `6.6.X` 编该系列（`X` 大小写都行）。只填纯版本号，不要带 `v`、`-android15` 或后缀。不能留空。 |
-| `kernel_android_version` | `auto` | 6.x 用 `auto`；5.10 必须选 `android12` / `android13`；5.15 必须选 `android13` / `android14`。 |
+| `kernel_android_version` | `auto` | 6.x 用 `auto`；5.10 / 5.15 用 `auto` 时会按内核版本匹配唯一的 KMI，匹配不到或有歧义会提示。也可以手动选：5.10 选 `android12` / `android13`，5.15 选 `android13` / `android14`。 |
 | `release_type` | `Actions` | fork 里保持 `Actions`。`Pre-Release` / `Release` 只在发布仓库且未启用版本筛选时创建，fork 不会创建 Release。 |
 | `change_log` | 空 | 只在创建发布时用于通知文本，不影响构建。 |
 
@@ -270,7 +270,8 @@ GitHub 的 **Artifacts 下载下来是一个 ZIP**；只解压这一层，里面
 你可能用了 `build_target` 模式，它会编该 KMI 的所有补丁版本。改用方式 A 的版本筛选。
 
 **版本筛选提示找不到版本？**  
-`data/` 里还没有这个子版本。改用 `6.6.X` 编整个系列，或等每周的数据同步。
+看报错里的「可用」列表。`data/` 里还没有这个子版本时，改用 `6.6.X` 编整个系列，或等每周的数据同步。  
+如果提示「它属于 android14」这类信息，说明该版本存在于另一个 KMI：把 `kernel_android_version` 改成提示的 KMI，或直接设为 `auto` 让工作流自己匹配。
 
 **构建失败怎么办？**  
 打开失败的 job，展开红色步骤看日志。自定义构建先检查 `revision` 是否和 JSON 一致；开了 NTSync 的话，确认没有选 Android 14 / 5.15。矩阵里的其他 job 仍会继续跑。
