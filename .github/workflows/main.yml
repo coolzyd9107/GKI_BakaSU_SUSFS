@@ -25,7 +25,7 @@ permissions:
 on:
   workflow_dispatch:
     inputs:
-      # ==================== 发布配置 ====================
+      # ==================== 发布与通知配置 ====================
       release_type:
         description: "Release type"
         type: choice
@@ -34,101 +34,13 @@ on:
           - Pre-Release
           - Release
         default: Actions
-
-      # ==================== KernelSU 配置 ====================
-      # KernelSU 变体固定为 BakaSU
-      kernelsu_branch:
-        description: "BakaSU branch (main/dev/custom branch; leave blank to use main)"
-        type: string
-        default: "main"
-        required: false
-
-      # ==================== 可选配置 ====================
-      version:
-        description: "Custom version name (optional)"
+      change_log:
+        description: "Change log (optional; multiple lines supported)"
         type: string
         default: ""
         required: false
-      build_time:
-        description: "Custom build time (optional; enter N or leave blank to use the current UTC time)"
-        type: string
-        default: "Sun Dec 01 08:10:00 UTC 2024"
-        required: false
-      droidspaces:
-        description: "Droidspaces container support (5.10-6.6: slot patch options; 6.12+: on/off)"
-        type: choice
-        options:
-          - "off"
-          - "678"
-          - "123"
-          - "345"
-        default: "off"
-      droidspaces_ntsync:
-        description: "Enable NTSync support for Droidspaces containers (requires Droidspaces to be enabled)"
-        type: boolean
-        default: false
-      build_bypass:
-        description: "Build both standard and Bypass kernels"
-        type: boolean
-        default: false
-      disable_werror:
-        description: "Disable CONFIG_WERROR (-Werror) so compiler warnings do not fail the build"
-        type: boolean
-        default: false
-
-      # ==================== 功能开关 ====================
-      clean_build:
-        description: "Clean build (without KernelSU, SUSFS, or optional patches)"
-        type: boolean
-        default: false
-      disable_bakasu:
-        description: "Disable BakaSU (SUSFS is disabled automatically; other optional features still apply)"
-        type: boolean
-        default: false
-
-      use_zram:
-        description: "Enable enhanced ZRAM algorithms"
-        type: boolean
-        default: false
-      use_bbg:
-        description: "Enable the BBG anti-brick patch"
-        type: boolean
-        default: false
-      use_rekernel:
-        description: "Enable Re-Kernel drivers"
-        type: boolean
-        default: false
-      use_nomount:
-        description: "Enable NoMount mount support (requires the companion module)"
-        type: boolean
-        default: false
-      apply_custom_patches:
-        description: "Apply custom patches in numeric filename order"
-        type: boolean
-        default: false
-      custom_patch_selection:
-        description: "Allowed values example: all / 1,2 / 001,14,51-400,1919-810"
-        type: string
-        default: "all"
-        required: false
-      apply_selected_patches:
-        description: "true: only apply selected patches; false: skip selected patches"
-        type: boolean
-        default: true
-      skip_failed_custom_patches:
-        description: "Skip custom patches that fail to apply and continue building"
-        type: boolean
-        default: false
-      cancel_susfs:
-        description: "Disable SUSFS"
-        type: boolean
-        default: false
-      supp_op:
-        description: "Enable OnePlus 8E support"
-        type: boolean
-        default: false
-
-      # ==================== 构建版本选择 ====================
+      
+      # ==================== 版本与构建目标 ====================
       build_target:
         description: "Choose a build target: select one KMI per run, or build all"
         type: choice
@@ -161,13 +73,100 @@ on:
           - android13
           - android14
         default: auto
-
-      # ==================== Bot-Push 选项 ====================
-      change_log:
-        description: "Change log (optional; multiple lines supported)"
+      version:
+        description: "Custom version name (optional)"
         type: string
         default: ""
         required: false
+      build_time:
+        description: "Custom build time (optional; enter N or leave blank to use the current UTC time)"
+        type: string
+        default: "Sun Dec 01 08:10:00 UTC 2024"
+        required: false
+
+      # ==================== Root（BakaSU / SUSFS / Bypass） ====================
+      clean_build:
+        description: "Clean build (without KernelSU, SUSFS, or optional patches)"
+        type: boolean
+        default: false
+      disable_bakasu:
+        description: "Disable BakaSU (SUSFS is disabled automatically; other optional features still apply)"
+        type: boolean
+        default: false
+      cancel_susfs:
+        description: "Disable SUSFS"
+        type: boolean
+        default: false
+      build_bypass:
+        description: "Build both standard and Bypass kernels"
+        type: boolean
+        default: false
+      # KernelSU 变体固定为 BakaSU
+      kernelsu_branch:
+        description: "BakaSU branch (main/dev/custom branch; leave blank to use main)"
+        type: string
+        default: "main"
+        required: false
+
+      # ==================== 安全（BBG / 自定义补丁） ====================
+      use_bbg:
+        description: "Enable the BBG anti-brick patch"
+        type: boolean
+        default: false
+      apply_custom_patches:
+        description: "Apply custom patches in numeric filename order"
+        type: boolean
+        default: false
+      custom_patch_selection:
+        description: "Allowed values example: all / 1,2 / 001,14,51-400,1919-810"
+        type: string
+        default: "all"
+        required: false
+      apply_selected_patches:
+        description: "true: only apply selected patches; false: skip selected patches"
+        type: boolean
+        default: true
+      skip_failed_custom_patches:
+        description: "Skip custom patches that fail to apply and continue building"
+        type: boolean
+        default: false
+
+      # ==================== 玩机模块（Droidspaces / NoMount / Re-Kernel） ====================
+      droidspaces:
+        description: "Droidspaces container support (5.10-6.6: slot patch options; 6.12+: on/off)"
+        type: choice
+        options:
+          - "off"
+          - "678"
+          - "123"
+          - "345"
+        default: "off"
+      droidspaces_ntsync:
+        description: "Enable NTSync support for Droidspaces containers (requires Droidspaces to be enabled)"
+        type: boolean
+        default: false
+      use_nomount:
+        description: "Enable NoMount mount support (requires the companion module)"
+        type: boolean
+        default: false
+      use_rekernel:
+        description: "Enable Re-Kernel drivers"
+        type: boolean
+        default: false
+
+      # ==================== 其他功能与编译选项 ====================
+      use_zram:
+        description: "Enable enhanced ZRAM algorithms"
+        type: boolean
+        default: false
+      disable_werror:
+        description: "Disable CONFIG_WERROR (-Werror) so compiler warnings do not fail the build"
+        type: boolean
+        default: false
+      supp_op:
+        description: "Enable OnePlus 8E support"
+        type: boolean
+        default: false
 
 jobs:
   resolve-ksu-ref:
@@ -194,349 +193,21 @@ jobs:
           fi
           echo "sha=$sha" >> "$GITHUB_OUTPUT"
 
-  select-kernel-version:
-    if: inputs.build_kernel_version
-    runs-on: ubuntu-latest
-    outputs:
-      data_file: ${{ steps.select.outputs.data_file }}
-      deduplicate_sublevels: ${{ steps.select.outputs.deduplicate_sublevels }}
-    steps:
-      - name: 检出代码
-        uses: actions/checkout@v6
-
-      - name: 定位内核版本数据
-        id: select
-        env:
-          KERNEL_FILTER: ${{ inputs.kernel_version_filter }}
-          ANDROID_CHOICE: ${{ inputs.kernel_android_version }}
-        run: |
-          set -euo pipefail
-          output="$RUNNER_TEMP/select-target.out"
-          python scripts/select_target.py "$KERNEL_FILTER" "$ANDROID_CHOICE" | tee "$output"
-          grep -E '^(data_file|deduplicate_sublevels)=' "$output" >> "$GITHUB_OUTPUT"
-
-  prepare-selected-matrix:
-    needs: select-kernel-version
-    uses: ./.github/workflows/prepare-matrix.yml
-    with:
-      data_file: ${{ needs.select-kernel-version.outputs.data_file }}
-      deduplicate_sublevels: ${{ needs.select-kernel-version.outputs.deduplicate_sublevels == 'true' }}
-      kernel_filter: ${{ inputs.kernel_version_filter }}
-
-  build-selected-kernels:
-    needs: [prepare-selected-matrix, resolve-ksu-ref]
-    name: "${{ matrix.kernel_version }}.${{ matrix.sub_level }}-${{ matrix.android_version }}-${{ matrix.os_patch_level }}"
-    strategy:
-      fail-fast: false
-      matrix:
-        include: ${{ fromJson(needs.prepare-selected-matrix.outputs.matrix) }}
-    uses: ./.github/workflows/build.yml
-    secrets: inherit
-    with:
-      clean_build: ${{ inputs.clean_build }}
-      disable_bakasu: ${{ inputs.disable_bakasu }}
-      android_version: ${{ matrix.android_version }}
-      kernel_version: ${{ matrix.kernel_version }}
-      sub_level: ${{ matrix.sub_level }}
-      os_patch_level: ${{ matrix.os_patch_level }}
-      revision: ${{ matrix.revision || '' }}
-      ksu_variant: ${{ inputs.clean_build && 'Clean' || inputs.disable_bakasu && 'NoKSU' || 'BakaSU' }}
-      ksu_branch: ${{ needs.resolve-ksu-ref.outputs.sha || 'main' }}
-      version: ${{ inputs.version || '' }}
-      build_time: ${{ inputs.build_time || '' }}
-      use_zram: ${{ inputs.use_zram }}
-      use_bbg: ${{ inputs.use_bbg }}
-      use_rekernel: ${{ inputs.use_rekernel || false }}
-      supp_op: ${{ inputs.supp_op }}
-      enable_susfs: ${{ !inputs.cancel_susfs && !inputs.disable_bakasu }}
-      droidspaces: ${{ inputs.droidspaces || 'off' }}
-      droidspaces_ntsync: ${{ inputs.droidspaces_ntsync || false }}
-      use_nomount: ${{ inputs.use_nomount || false }}
-      build_bypass: ${{ inputs.build_bypass || false }}
-      apply_custom_patches: ${{ inputs.apply_custom_patches }}
-      disable_werror: ${{ inputs.disable_werror }}
-
-  # ==================== Android 12 - 5.10 构建 ====================
-  build-a12-5-10:
-    if: ${{ !inputs.build_kernel_version && (inputs.build_target == 'android12-5.10' || inputs.build_target == 'all') }}
+  prepare-release:
+    if: ${{ inputs.release_type == 'Release' || (inputs.release_type == 'Pre-Release' && !inputs.build_kernel_version && github.repository == 'zhuzhuzihan/GKI_BakaSU_SUSFS') }}
     needs: resolve-ksu-ref
-    uses: ./.github/workflows/build-kmi.yml
-    secrets: inherit
-    with:
-      data_file: data/android12/5.10.json
-      deduplicate_sublevels: false
-      clean_build: ${{ inputs.clean_build }}
-      disable_bakasu: ${{ inputs.disable_bakasu }}
-      kernelsu_branch: ${{ needs.resolve-ksu-ref.outputs.sha || 'main' }}
-      version: ${{ inputs.version }}
-      build_time: ${{ inputs.build_time || '' }}
-      use_zram: ${{ inputs.use_zram }}
-      use_bbg: ${{ inputs.use_bbg }}
-      use_rekernel: ${{ inputs.use_rekernel }}
-      cancel_susfs: ${{ inputs.cancel_susfs }}
-      supp_op: ${{ inputs.supp_op }}
-      droidspaces: ${{ inputs.droidspaces }}
-      droidspaces_ntsync: ${{ inputs.droidspaces_ntsync }}
-      use_nomount: ${{ inputs.use_nomount }}
-      build_bypass: ${{ inputs.build_bypass }}
-      apply_custom_patches: ${{ inputs.apply_custom_patches }}
-      disable_werror: ${{ inputs.disable_werror }}
-
-  # ==================== Android 13 - 5.10 构建 ====================
-  build-a13-5-10:
-    if: ${{ !inputs.build_kernel_version && (inputs.build_target == 'android13-5.10' || inputs.build_target == 'all') }}
-    needs: resolve-ksu-ref
-    uses: ./.github/workflows/build-kmi.yml
-    secrets: inherit
-    with:
-      data_file: data/android13/5.10.json
-      deduplicate_sublevels: false
-      clean_build: ${{ inputs.clean_build }}
-      disable_bakasu: ${{ inputs.disable_bakasu }}
-      kernelsu_branch: ${{ needs.resolve-ksu-ref.outputs.sha || 'main' }}
-      version: ${{ inputs.version }}
-      build_time: ${{ inputs.build_time || '' }}
-      use_zram: ${{ inputs.use_zram }}
-      use_bbg: ${{ inputs.use_bbg }}
-      use_rekernel: ${{ inputs.use_rekernel }}
-      cancel_susfs: ${{ inputs.cancel_susfs }}
-      supp_op: ${{ inputs.supp_op }}
-      droidspaces: ${{ inputs.droidspaces }}
-      droidspaces_ntsync: ${{ inputs.droidspaces_ntsync }}
-      use_nomount: ${{ inputs.use_nomount }}
-      build_bypass: ${{ inputs.build_bypass }}
-      apply_custom_patches: ${{ inputs.apply_custom_patches }}
-      disable_werror: ${{ inputs.disable_werror }}
-
-  # ==================== Android 13 - 5.15 构建 ====================
-  build-a13-5-15:
-    if: ${{ !inputs.build_kernel_version && (inputs.build_target == 'android13-5.15' || inputs.build_target == 'all') }}
-    needs: resolve-ksu-ref
-    uses: ./.github/workflows/build-kmi.yml
-    secrets: inherit
-    with:
-      data_file: data/android13/5.15.json
-      deduplicate_sublevels: true
-      clean_build: ${{ inputs.clean_build }}
-      disable_bakasu: ${{ inputs.disable_bakasu }}
-      kernelsu_branch: ${{ needs.resolve-ksu-ref.outputs.sha || 'main' }}
-      version: ${{ inputs.version }}
-      build_time: ${{ inputs.build_time || '' }}
-      use_zram: ${{ inputs.use_zram }}
-      use_bbg: ${{ inputs.use_bbg }}
-      use_rekernel: ${{ inputs.use_rekernel }}
-      cancel_susfs: ${{ inputs.cancel_susfs }}
-      supp_op: ${{ inputs.supp_op }}
-      droidspaces: ${{ inputs.droidspaces }}
-      droidspaces_ntsync: ${{ inputs.droidspaces_ntsync }}
-      use_nomount: ${{ inputs.use_nomount }}
-      build_bypass: ${{ inputs.build_bypass }}
-      apply_custom_patches: ${{ inputs.apply_custom_patches }}
-      disable_werror: ${{ inputs.disable_werror }}
-
-  # ==================== Android 14 - 5.15 构建 ====================
-  build-a14-5-15:
-    if: ${{ !inputs.build_kernel_version && (inputs.build_target == 'android14-5.15' || inputs.build_target == 'all') }}
-    needs: resolve-ksu-ref
-    uses: ./.github/workflows/build-kmi.yml
-    secrets: inherit
-    with:
-      data_file: data/android14/5.15.json
-      deduplicate_sublevels: true
-      clean_build: ${{ inputs.clean_build }}
-      disable_bakasu: ${{ inputs.disable_bakasu }}
-      kernelsu_branch: ${{ needs.resolve-ksu-ref.outputs.sha || 'main' }}
-      version: ${{ inputs.version }}
-      build_time: ${{ inputs.build_time || '' }}
-      use_zram: ${{ inputs.use_zram }}
-      use_bbg: ${{ inputs.use_bbg }}
-      use_rekernel: ${{ inputs.use_rekernel }}
-      cancel_susfs: ${{ inputs.cancel_susfs }}
-      supp_op: ${{ inputs.supp_op }}
-      droidspaces: ${{ inputs.droidspaces }}
-      droidspaces_ntsync: ${{ inputs.droidspaces_ntsync }}
-      use_nomount: ${{ inputs.use_nomount }}
-      build_bypass: ${{ inputs.build_bypass }}
-      apply_custom_patches: ${{ inputs.apply_custom_patches }}
-      disable_werror: ${{ inputs.disable_werror }}
-
-  # ==================== Android 14 - 6.1 构建 ====================
-  build-a14-6-1:
-    if: ${{ !inputs.build_kernel_version && (inputs.build_target == 'android14-6.1' || inputs.build_target == 'all') }}
-    needs: resolve-ksu-ref
-    uses: ./.github/workflows/build-kmi.yml
-    secrets: inherit
-    with:
-      data_file: data/android14/6.1.json
-      deduplicate_sublevels: true
-      clean_build: ${{ inputs.clean_build }}
-      disable_bakasu: ${{ inputs.disable_bakasu }}
-      kernelsu_branch: ${{ needs.resolve-ksu-ref.outputs.sha || 'main' }}
-      version: ${{ inputs.version }}
-      build_time: ${{ inputs.build_time || '' }}
-      use_zram: ${{ inputs.use_zram }}
-      use_bbg: ${{ inputs.use_bbg }}
-      use_rekernel: ${{ inputs.use_rekernel }}
-      cancel_susfs: ${{ inputs.cancel_susfs }}
-      supp_op: ${{ inputs.supp_op }}
-      droidspaces: ${{ inputs.droidspaces }}
-      droidspaces_ntsync: ${{ inputs.droidspaces_ntsync }}
-      use_nomount: ${{ inputs.use_nomount }}
-      build_bypass: ${{ inputs.build_bypass }}
-      apply_custom_patches: ${{ inputs.apply_custom_patches }}
-      disable_werror: ${{ inputs.disable_werror }}
-
-  # ==================== Android 15 - 6.6 构建 ====================
-  build-a15-6-6:
-    if: ${{ !inputs.build_kernel_version && (inputs.build_target == 'android15-6.6' || inputs.build_target == 'all') }}
-    needs: resolve-ksu-ref
-    uses: ./.github/workflows/build-kmi.yml
-    secrets: inherit
-    with:
-      data_file: data/android15/6.6.json
-      deduplicate_sublevels: true
-      clean_build: ${{ inputs.clean_build }}
-      disable_bakasu: ${{ inputs.disable_bakasu }}
-      kernelsu_branch: ${{ needs.resolve-ksu-ref.outputs.sha || 'main' }}
-      version: ${{ inputs.version }}
-      build_time: ${{ inputs.build_time || '' }}
-      use_zram: ${{ inputs.use_zram }}
-      use_bbg: ${{ inputs.use_bbg }}
-      use_rekernel: ${{ inputs.use_rekernel }}
-      cancel_susfs: ${{ inputs.cancel_susfs }}
-      supp_op: ${{ inputs.supp_op }}
-      droidspaces: ${{ inputs.droidspaces }}
-      droidspaces_ntsync: ${{ inputs.droidspaces_ntsync }}
-      use_nomount: ${{ inputs.use_nomount }}
-      build_bypass: ${{ inputs.build_bypass }}
-      apply_custom_patches: ${{ inputs.apply_custom_patches }}
-      disable_werror: ${{ inputs.disable_werror }}
-
-  # ==================== Android 16 - 6.12 构建 ====================
-  build-a16-6-12:
-    if: ${{ !inputs.build_kernel_version && (inputs.build_target == 'android16-6.12' || inputs.build_target == 'all') }}
-    needs: resolve-ksu-ref
-    uses: ./.github/workflows/build-kmi.yml
-    secrets: inherit
-    with:
-      data_file: data/android16/6.12.json
-      deduplicate_sublevels: true
-      clean_build: ${{ inputs.clean_build }}
-      disable_bakasu: ${{ inputs.disable_bakasu }}
-      kernelsu_branch: ${{ needs.resolve-ksu-ref.outputs.sha || 'main' }}
-      version: ${{ inputs.version }}
-      build_time: ${{ inputs.build_time || '' }}
-      use_zram: ${{ inputs.use_zram }}
-      use_bbg: ${{ inputs.use_bbg }}
-      use_rekernel: ${{ inputs.use_rekernel }}
-      cancel_susfs: ${{ inputs.cancel_susfs }}
-      supp_op: ${{ inputs.supp_op }}
-      droidspaces: ${{ inputs.droidspaces }}
-      droidspaces_ntsync: ${{ inputs.droidspaces_ntsync }}
-      use_nomount: ${{ inputs.use_nomount }}
-      build_bypass: ${{ inputs.build_bypass }}
-      apply_custom_patches: ${{ inputs.apply_custom_patches }}
-      disable_werror: ${{ inputs.disable_werror }}
-
-  # ==================== Android 17 - 6.18 构建 ====================
-  build-a17-6-18:
-    if: ${{ !inputs.build_kernel_version && (inputs.build_target == 'android17-6.18' || inputs.build_target == 'all') }}
-    needs: resolve-ksu-ref
-    uses: ./.github/workflows/build-kmi.yml
-    secrets: inherit
-    with:
-      data_file: data/android17/6.18.json
-      deduplicate_sublevels: true
-      clean_build: ${{ inputs.clean_build }}
-      disable_bakasu: ${{ inputs.disable_bakasu }}
-      kernelsu_branch: ${{ needs.resolve-ksu-ref.outputs.sha || 'main' }}
-      version: ${{ inputs.version }}
-      build_time: ${{ inputs.build_time || '' }}
-      use_zram: ${{ inputs.use_zram }}
-      use_bbg: ${{ inputs.use_bbg }}
-      use_rekernel: ${{ inputs.use_rekernel }}
-      cancel_susfs: ${{ inputs.cancel_susfs }}
-      supp_op: ${{ inputs.supp_op }}
-      droidspaces: ${{ inputs.droidspaces }}
-      droidspaces_ntsync: ${{ inputs.droidspaces_ntsync }}
-      use_nomount: ${{ inputs.use_nomount }}
-      build_bypass: ${{ inputs.build_bypass }}
-      apply_custom_patches: ${{ inputs.apply_custom_patches }}
-      disable_werror: ${{ inputs.disable_werror }}
-
-  # ==================== 收集补丁冲突文件 ====================
-  # 汇总所有构建任务中的 .rej 文件，方便调试补丁问题
-  collect-rejects:
-    if: ${{ !cancelled() }}
-    runs-on: ubuntu-latest
-    needs:
-      - build-selected-kernels
-      - build-a12-5-10
-      - build-a13-5-10
-      - build-a13-5-15
-      - build-a14-5-15
-      - build-a14-6-1
-      - build-a15-6-6
-      - build-a16-6-12
-      - build-a17-6-18
-    steps:
-      - name: 下载冲突文件
-        uses: actions/download-artifact@v8
-        with:
-          path: ./downloaded-artifacts
-          pattern: '*-Rejects'
-
-      - name: 处理冲突文件
-        run: |
-          mkdir -p aio-rejects
-          for dir in ./downloaded-artifacts/*-Rejects; do
-            [ -d "$dir" ] || continue
-            dirname=$(basename "$dir")
-            original_name=${dirname%-Rejects}
-            mkdir -p "aio-rejects/$original_name"
-            cp -r "$dir/." "aio-rejects/$original_name/"
-          done
-          if [ "$(ls -A aio-rejects 2>/dev/null)" ]; then
-            cd aio-rejects && zip -r -q -9 ../AIO-REJ.zip . && cd ..
-          fi
-
-      - name: 上传汇总冲突文件
-        uses: actions/upload-artifact@v6
-        with:
-          name: AIO-REJ
-          path: AIO-REJ.zip
-          if-no-files-found: ignore
-
-  # ==================== 创建发布 ====================
-  # 当 release_type 不是 Actions 时，创建 GitHub Release
-  # 仅限原仓库运行，fork 仓库跳过此步骤
-  release:
-    if: ${{ always() && !cancelled() && needs.resolve-ksu-ref.result == 'success' && !inputs.build_kernel_version && inputs.release_type != 'Actions' && github.repository == 'zhuzhuzihan/GKI_BakaSU_SUSFS' }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
-      actions: write
-    needs:
-      - resolve-ksu-ref
-      - build-a12-5-10
-      - build-a13-5-10
-      - build-a13-5-15
-      - build-a14-5-15
-      - build-a14-6-1
-      - build-a15-6-6
-      - build-a16-6-12
-      - build-a17-6-18
-
-    # ==================== 环境变量 ====================
+    outputs:
+      tag: ${{ steps.create.outputs.tag }}
+      title: ${{ steps.create.outputs.title }}
+      body_b64: ${{ steps.create.outputs.body_b64 }}
     env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      GH_REPO: ${{ github.repository }}
       REPO_OWNER: ${{ github.repository_owner }}
       REPO_NAME: ${{ github.event.repository.name }}
-      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      BUILD_MODE: ${{ inputs.clean_build && 'Clean' || inputs.disable_bakasu && 'NoKSU' || 'BakaSU' }}
-      NOTIFY_SUSFS_STATUS: ${{ inputs.clean_build != true && inputs.disable_bakasu != true && inputs.cancel_susfs != true && inputs.build_target == 'android17-6.18' && 'auto-skipped (Android 17/6.18)' || inputs.clean_build != true && inputs.disable_bakasu != true && inputs.cancel_susfs != true && inputs.build_target == 'all' && 'enabled (Android 17/6.18 auto-skipped)' || inputs.clean_build != true && inputs.disable_bakasu != true && inputs.cancel_susfs != true && 'true' || 'false' }}
-      NOTIFY_ZRAM_STATUS: ${{ inputs.clean_build != true && inputs.use_zram && inputs.build_target == 'android17-6.18' && 'auto-skipped (Android 17/6.18)' || inputs.clean_build != true && inputs.use_zram && inputs.build_target == 'all' && 'enabled (Android 17/6.18 auto-skipped)' || inputs.clean_build != true && inputs.use_zram && 'true' || 'false' }}
-      NOTIFY_REKERNEL_STATUS: ${{ inputs.clean_build != true && inputs.use_rekernel && inputs.build_target == 'android17-6.18' && 'auto-skipped (Android 17/6.18)' || inputs.clean_build != true && inputs.use_rekernel && inputs.build_target == 'all' && 'enabled (Android 17/6.18 auto-skipped)' || inputs.clean_build != true && inputs.use_rekernel && 'true' || 'false' }}
-
     steps:
       # ==================== 设置显示名称 ====================
       # 预计算各种显示名称，简化后续引用
@@ -613,39 +284,29 @@ jobs:
           echo "KSU_NAME=$KSU_NAME" >> "$GITHUB_ENV"
           echo "RELEASE_NAME=$RELEASE_NAME" >> "$GITHUB_ENV"
 
-      - name: 验证构建状态
-        run: |
-          failed=0
-          check_build() {
-            local selected="$1" job_name="$2" result="$3"
-            if [[ "$selected" == "true" && "$result" != "success" ]]; then
-              echo "选中的构建任务 $job_name 失败 (结果: $result)"
-              failed=1
-            fi
-          }
-          check_build "${{ inputs.build_target == 'android12-5.10' || inputs.build_target == 'all' }}" "build-a12-5-10" "${{ needs.build-a12-5-10.result }}"
-          check_build "${{ inputs.build_target == 'android13-5.10' || inputs.build_target == 'all' }}" "build-a13-5-10" "${{ needs.build-a13-5-10.result }}"
-          check_build "${{ inputs.build_target == 'android13-5.15' || inputs.build_target == 'all' }}" "build-a13-5-15" "${{ needs.build-a13-5-15.result }}"
-          check_build "${{ inputs.build_target == 'android14-5.15' || inputs.build_target == 'all' }}" "build-a14-5-15" "${{ needs.build-a14-5-15.result }}"
-          check_build "${{ inputs.build_target == 'android14-6.1' || inputs.build_target == 'all' }}" "build-a14-6-1" "${{ needs.build-a14-6-1.result }}"
-          check_build "${{ inputs.build_target == 'android15-6.6' || inputs.build_target == 'all' }}" "build-a15-6-6" "${{ needs.build-a15-6-6.result }}"
-          check_build "${{ inputs.build_target == 'android16-6.12' || inputs.build_target == 'all' }}" "build-a16-6-12" "${{ needs.build-a16-6-12.result }}"
-          check_build "${{ inputs.build_target == 'android17-6.18' || inputs.build_target == 'all' }}" "build-a17-6-18" "${{ needs.build-a17-6-18.result }}"
-          [[ "$failed" -ne 0 ]] && exit 1 || true
-
-      - name: 检出代码
-        uses: actions/checkout@v6
-        with:
-          ref: ${{ github.sha }}
-
       - name: 获取 KernelSU 提交信息
         if: inputs.clean_build != true && inputs.disable_bakasu != true
         run: |
           KSU_REF="${{ needs.resolve-ksu-ref.outputs.sha }}"
           KSU_URL="https://github.com/Baka-SU/BakaSU/commit/$KSU_REF"
 
+          BAKASU_TMP="${RUNNER_TEMP:-/tmp}/bakasu-ver"
+          rm -rf -- "$BAKASU_TMP"
+          KSU_VERSION="unknown"
+          if git clone --bare --filter=blob:none https://github.com/Baka-SU/BakaSU.git "$BAKASU_TMP" 2>/dev/null; then
+            if ! git -C "$BAKASU_TMP" cat-file -e "${KSU_REF}^{commit}" 2>/dev/null; then
+              git -C "$BAKASU_TMP" fetch origin "$KSU_REF" 2>/dev/null || true
+            fi
+            KSU_COMMIT_COUNT=$(git -C "$BAKASU_TMP" rev-list --count "$KSU_REF" 2>/dev/null || true)
+            if [[ "$KSU_COMMIT_COUNT" =~ ^[0-9]+$ ]]; then
+              KSU_VERSION=$((30000 + KSU_COMMIT_COUNT + 700))
+            fi
+            rm -rf -- "$BAKASU_TMP"
+          fi
+
           echo "KSU_REF=$KSU_REF" >> "$GITHUB_ENV"
           echo "KSU_URL=$KSU_URL" >> "$GITHUB_ENV"
+          echo "KSU_VERSION=$KSU_VERSION" >> "$GITHUB_ENV"
 
       - name: 获取 SUSFS 提交信息
         if: inputs.clean_build != true && inputs.disable_bakasu != true
@@ -733,7 +394,7 @@ jobs:
 
           | 组件 / Component | 状态 / Status |
           |:---|:---|
-          | ${{ env.KSU_NAME }} | ${{ env.BRANCH_INFO }} |
+          | ${{ env.KSU_NAME }} | ${{ env.KSU_VERSION }} ${{ env.BRANCH_INFO }} |
           | SUSFS | ${{ env.SUSFS_STATUS }} |
           | BBG 安全补丁 | ${{ env.BBG_STATUS }} |
           | LZ4KD & ONEPLUS_LZ4K | ${{ env.LZ4_STATUS }} |
@@ -801,7 +462,7 @@ jobs:
           <details>
           <summary>🔗 提交信息 / Commit Info</summary>
 
-          **KernelSU (BakaSU)**: [${{ env.KSU_REF }}](${{ env.KSU_URL }})
+          **KernelSU (BakaSU)**: `${{ env.KSU_VERSION }}` ([${{ env.KSU_REF }}](${{ env.KSU_URL }}))
 
           **SUSFS4KSU**:
           - gki-android12-5.10: [${{ env.COMMIT_HASH_gki_android12_5_10 }}](${{ env.COMMIT_URL_gki_android12_5_10 }})
@@ -821,8 +482,73 @@ jobs:
           📂 点击下方 **Assets** 展开下载 / Click **Assets** below to download
           EOF
 
-      - name: 生成版本标签
+      - name: 追加运行参数到发布说明
+        env:
+          INPUT_CHANGE_LOG: ${{ inputs.change_log }}
+          INPUT_KERNEL_VERSION_FILTER: ${{ inputs.kernel_version_filter }}
+          INPUT_VERSION: ${{ inputs.version }}
+          INPUT_BUILD_TIME: ${{ inputs.build_time }}
+          INPUT_KERNELSU_BRANCH: ${{ inputs.kernelsu_branch }}
+          INPUT_CUSTOM_PATCH_SELECTION: ${{ inputs.custom_patch_selection }}
         run: |
+          {
+            echo ""
+            echo "---"
+            echo ""
+            echo "<details open>"
+            echo "<summary>⚙️ 构建运行参数 / Workflow Dispatch Inputs</summary>"
+            echo ""
+            echo "#### 发布与通知配置"
+            echo "- \`release_type\`: \`${{ inputs.release_type }}\`"
+            if [ -n "$INPUT_CHANGE_LOG" ]; then
+              echo "- \`change_log\`:"
+              echo '```text'
+              printf '%s\n' "$INPUT_CHANGE_LOG"
+              echo '```'
+            else
+              echo "- \`change_log\`: (empty)"
+            fi
+            echo ""
+            echo "#### 版本与构建目标"
+            echo "- \`build_target\`: \`${{ inputs.build_target }}\`"
+            echo "- [${{ inputs.build_kernel_version && 'x' || ' ' }}] \`build_kernel_version\`"
+            echo "- \`kernel_version_filter\`: \`${INPUT_KERNEL_VERSION_FILTER:-"(empty)"}\`"
+            echo "- \`kernel_android_version\`: \`${{ inputs.kernel_android_version }}\`"
+            echo "- \`version\`: \`${INPUT_VERSION:-"(empty)"}\`"
+            echo "- \`build_time\`: \`${INPUT_BUILD_TIME:-"(empty)"}\`"
+            echo ""
+            echo "#### Root（BakaSU / SUSFS / Bypass）"
+            echo "- [${{ inputs.clean_build && 'x' || ' ' }}] \`clean_build\`"
+            echo "- [${{ inputs.disable_bakasu && 'x' || ' ' }}] \`disable_bakasu\`"
+            echo "- [${{ inputs.cancel_susfs && 'x' || ' ' }}] \`cancel_susfs\`"
+            echo "- [${{ inputs.build_bypass && 'x' || ' ' }}] \`build_bypass\`"
+            echo "- \`kernelsu_branch\`: \`${INPUT_KERNELSU_BRANCH:-"(empty)"}\`"
+            echo ""
+            echo "#### 安全（BBG / 自定义补丁）"
+            echo "- [${{ inputs.use_bbg && 'x' || ' ' }}] \`use_bbg\`"
+            echo "- [${{ inputs.apply_custom_patches && 'x' || ' ' }}] \`apply_custom_patches\`"
+            echo "- \`custom_patch_selection\`: \`${INPUT_CUSTOM_PATCH_SELECTION:-"(empty)"}\`"
+            echo "- [${{ inputs.apply_selected_patches && 'x' || ' ' }}] \`apply_selected_patches\`"
+            echo "- [${{ inputs.skip_failed_custom_patches && 'x' || ' ' }}] \`skip_failed_custom_patches\`"
+            echo ""
+            echo "#### 玩机模块（Droidspaces / NoMount / Re-Kernel）"
+            echo "- \`droidspaces\`: \`${{ inputs.droidspaces }}\`"
+            echo "- [${{ inputs.droidspaces_ntsync && 'x' || ' ' }}] \`droidspaces_ntsync\`"
+            echo "- [${{ inputs.use_nomount && 'x' || ' ' }}] \`use_nomount\`"
+            echo "- [${{ inputs.use_rekernel && 'x' || ' ' }}] \`use_rekernel\`"
+            echo ""
+            echo "#### 其他功能与编译选项"
+            echo "- [${{ inputs.use_zram && 'x' || ' ' }}] \`use_zram\`"
+            echo "- [${{ inputs.disable_werror && 'x' || ' ' }}] \`disable_werror\`"
+            echo "- [${{ inputs.supp_op && 'x' || ' ' }}] \`supp_op\`"
+            echo ""
+            echo "</details>"
+          } >> release_body.md
+
+      - name: 计算版本标签
+        id: create
+        run: |
+          set -euo pipefail
           if [ "${{ inputs.clean_build }}" = "true" ]; then
             SUS_VERSION="clean"
           elif [ "${{ inputs.disable_bakasu }}" = "true" ]; then
@@ -857,16 +583,433 @@ jobs:
           done <<< "$EXISTING_TAGS"
 
           NEW_TAG="${SUS_VERSION}-r$((MAX_REV + 1))"
-          echo "NEW_TAG=$NEW_TAG" >> $GITHUB_ENV
+          BODY_B64=$(gzip -c release_body.md | base64 -w0)
+          {
+            echo "tag=$NEW_TAG"
+            echo "title=$RELEASE_NAME"
+            echo "body_b64=$BODY_B64"
+          } >> "$GITHUB_OUTPUT"
+          echo "已计算目标 Release 标签: $NEW_TAG（将在首个构建产物成功时创建草稿 Release）"
 
-          echo "生成标签: $NEW_TAG"
+  select-kernel-version:
+    if: inputs.build_kernel_version
+    runs-on: ubuntu-latest
+    outputs:
+      data_file: ${{ steps.select.outputs.data_file }}
+      deduplicate_sublevels: ${{ steps.select.outputs.deduplicate_sublevels }}
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@v6
+
+      - name: 定位内核版本数据
+        id: select
+        env:
+          KERNEL_FILTER: ${{ inputs.kernel_version_filter }}
+          ANDROID_CHOICE: ${{ inputs.kernel_android_version }}
+        run: |
+          set -euo pipefail
+          output="$RUNNER_TEMP/select-target.out"
+          python scripts/select_target.py "$KERNEL_FILTER" "$ANDROID_CHOICE" | tee "$output"
+          grep -E '^(data_file|deduplicate_sublevels)=' "$output" >> "$GITHUB_OUTPUT"
+
+  prepare-selected-matrix:
+    needs: select-kernel-version
+    uses: ./.github/workflows/prepare-matrix.yml
+    with:
+      data_file: ${{ needs.select-kernel-version.outputs.data_file }}
+      deduplicate_sublevels: ${{ needs.select-kernel-version.outputs.deduplicate_sublevels == 'true' }}
+      kernel_filter: ${{ inputs.kernel_version_filter }}
+
+  build-selected-kernels:
+    if: ${{ !cancelled() && needs.prepare-selected-matrix.result == 'success' && needs.resolve-ksu-ref.result == 'success' && (needs.prepare-release.result == 'success' || needs.prepare-release.result == 'skipped') }}
+    needs: [prepare-selected-matrix, resolve-ksu-ref, prepare-release]
+    name: "${{ matrix.kernel_version }}.${{ matrix.sub_level }}-${{ matrix.android_version }}-${{ matrix.os_patch_level }}"
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJson(needs.prepare-selected-matrix.outputs.matrix) }}
+    uses: ./.github/workflows/build.yml
+    secrets: inherit
+    with:
+      clean_build: ${{ inputs.clean_build }}
+      disable_bakasu: ${{ inputs.disable_bakasu }}
+      android_version: ${{ matrix.android_version }}
+      kernel_version: ${{ matrix.kernel_version }}
+      sub_level: ${{ matrix.sub_level }}
+      os_patch_level: ${{ matrix.os_patch_level }}
+      revision: ${{ matrix.revision || '' }}
+      ksu_variant: ${{ inputs.clean_build && 'Clean' || inputs.disable_bakasu && 'NoKSU' || 'BakaSU' }}
+      ksu_branch: ${{ needs.resolve-ksu-ref.outputs.sha || 'main' }}
+      version: ${{ inputs.version || '' }}
+      build_time: ${{ inputs.build_time || '' }}
+      use_zram: ${{ inputs.use_zram }}
+      use_bbg: ${{ inputs.use_bbg }}
+      use_rekernel: ${{ inputs.use_rekernel || false }}
+      supp_op: ${{ inputs.supp_op }}
+      enable_susfs: ${{ !inputs.cancel_susfs && !inputs.disable_bakasu }}
+      droidspaces: ${{ inputs.droidspaces || 'off' }}
+      droidspaces_ntsync: ${{ inputs.droidspaces_ntsync || false }}
+      use_nomount: ${{ inputs.use_nomount || false }}
+      build_bypass: ${{ inputs.build_bypass || false }}
+      apply_custom_patches: ${{ inputs.apply_custom_patches }}
+      disable_werror: ${{ inputs.disable_werror }}
+      release_tag: ${{ inputs.release_type == 'Release' && needs.prepare-release.outputs.tag || '' }}
+      release_title: ${{ inputs.release_type == 'Release' && needs.prepare-release.outputs.title || '' }}
+      release_body_b64: ${{ inputs.release_type == 'Release' && needs.prepare-release.outputs.body_b64 || '' }}
+
+  # ==================== Android 12 - 5.10 构建 ====================
+  build-a12-5-10:
+    if: ${{ !cancelled() && needs.resolve-ksu-ref.result == 'success' && (needs.prepare-release.result == 'success' || needs.prepare-release.result == 'skipped') && !inputs.build_kernel_version && (inputs.build_target == 'android12-5.10' || inputs.build_target == 'all') }}
+    needs: [resolve-ksu-ref, prepare-release]
+    uses: ./.github/workflows/build-kmi.yml
+    secrets: inherit
+    with:
+      data_file: data/android12/5.10.json
+      deduplicate_sublevels: false
+      clean_build: ${{ inputs.clean_build }}
+      disable_bakasu: ${{ inputs.disable_bakasu }}
+      kernelsu_branch: ${{ needs.resolve-ksu-ref.outputs.sha || 'main' }}
+      version: ${{ inputs.version }}
+      build_time: ${{ inputs.build_time || '' }}
+      use_zram: ${{ inputs.use_zram }}
+      use_bbg: ${{ inputs.use_bbg }}
+      use_rekernel: ${{ inputs.use_rekernel }}
+      cancel_susfs: ${{ inputs.cancel_susfs }}
+      supp_op: ${{ inputs.supp_op }}
+      droidspaces: ${{ inputs.droidspaces }}
+      droidspaces_ntsync: ${{ inputs.droidspaces_ntsync }}
+      use_nomount: ${{ inputs.use_nomount }}
+      build_bypass: ${{ inputs.build_bypass }}
+      apply_custom_patches: ${{ inputs.apply_custom_patches }}
+      disable_werror: ${{ inputs.disable_werror }}
+      release_tag: ${{ inputs.release_type == 'Release' && needs.prepare-release.outputs.tag || '' }}
+      release_title: ${{ inputs.release_type == 'Release' && needs.prepare-release.outputs.title || '' }}
+      release_body_b64: ${{ inputs.release_type == 'Release' && needs.prepare-release.outputs.body_b64 || '' }}
+
+  # ==================== Android 13 - 5.10 构建 ====================
+  build-a13-5-10:
+    if: ${{ !cancelled() && needs.resolve-ksu-ref.result == 'success' && (needs.prepare-release.result == 'success' || needs.prepare-release.result == 'skipped') && !inputs.build_kernel_version && (inputs.build_target == 'android13-5.10' || inputs.build_target == 'all') }}
+    needs: [resolve-ksu-ref, prepare-release]
+    uses: ./.github/workflows/build-kmi.yml
+    secrets: inherit
+    with:
+      data_file: data/android13/5.10.json
+      deduplicate_sublevels: false
+      clean_build: ${{ inputs.clean_build }}
+      disable_bakasu: ${{ inputs.disable_bakasu }}
+      kernelsu_branch: ${{ needs.resolve-ksu-ref.outputs.sha || 'main' }}
+      version: ${{ inputs.version }}
+      build_time: ${{ inputs.build_time || '' }}
+      use_zram: ${{ inputs.use_zram }}
+      use_bbg: ${{ inputs.use_bbg }}
+      use_rekernel: ${{ inputs.use_rekernel }}
+      cancel_susfs: ${{ inputs.cancel_susfs }}
+      supp_op: ${{ inputs.supp_op }}
+      droidspaces: ${{ inputs.droidspaces }}
+      droidspaces_ntsync: ${{ inputs.droidspaces_ntsync }}
+      use_nomount: ${{ inputs.use_nomount }}
+      build_bypass: ${{ inputs.build_bypass }}
+      apply_custom_patches: ${{ inputs.apply_custom_patches }}
+      disable_werror: ${{ inputs.disable_werror }}
+      release_tag: ${{ inputs.release_type == 'Release' && needs.prepare-release.outputs.tag || '' }}
+      release_title: ${{ inputs.release_type == 'Release' && needs.prepare-release.outputs.title || '' }}
+      release_body_b64: ${{ inputs.release_type == 'Release' && needs.prepare-release.outputs.body_b64 || '' }}
+
+  # ==================== Android 13 - 5.15 构建 ====================
+  build-a13-5-15:
+    if: ${{ !cancelled() && needs.resolve-ksu-ref.result == 'success' && (needs.prepare-release.result == 'success' || needs.prepare-release.result == 'skipped') && !inputs.build_kernel_version && (inputs.build_target == 'android13-5.15' || inputs.build_target == 'all') }}
+    needs: [resolve-ksu-ref, prepare-release]
+    uses: ./.github/workflows/build-kmi.yml
+    secrets: inherit
+    with:
+      data_file: data/android13/5.15.json
+      deduplicate_sublevels: true
+      clean_build: ${{ inputs.clean_build }}
+      disable_bakasu: ${{ inputs.disable_bakasu }}
+      kernelsu_branch: ${{ needs.resolve-ksu-ref.outputs.sha || 'main' }}
+      version: ${{ inputs.version }}
+      build_time: ${{ inputs.build_time || '' }}
+      use_zram: ${{ inputs.use_zram }}
+      use_bbg: ${{ inputs.use_bbg }}
+      use_rekernel: ${{ inputs.use_rekernel }}
+      cancel_susfs: ${{ inputs.cancel_susfs }}
+      supp_op: ${{ inputs.supp_op }}
+      droidspaces: ${{ inputs.droidspaces }}
+      droidspaces_ntsync: ${{ inputs.droidspaces_ntsync }}
+      use_nomount: ${{ inputs.use_nomount }}
+      build_bypass: ${{ inputs.build_bypass }}
+      apply_custom_patches: ${{ inputs.apply_custom_patches }}
+      disable_werror: ${{ inputs.disable_werror }}
+      release_tag: ${{ inputs.release_type == 'Release' && needs.prepare-release.outputs.tag || '' }}
+      release_title: ${{ inputs.release_type == 'Release' && needs.prepare-release.outputs.title || '' }}
+      release_body_b64: ${{ inputs.release_type == 'Release' && needs.prepare-release.outputs.body_b64 || '' }}
+
+  # ==================== Android 14 - 5.15 构建 ====================
+  build-a14-5-15:
+    if: ${{ !cancelled() && needs.resolve-ksu-ref.result == 'success' && (needs.prepare-release.result == 'success' || needs.prepare-release.result == 'skipped') && !inputs.build_kernel_version && (inputs.build_target == 'android14-5.15' || inputs.build_target == 'all') }}
+    needs: [resolve-ksu-ref, prepare-release]
+    uses: ./.github/workflows/build-kmi.yml
+    secrets: inherit
+    with:
+      data_file: data/android14/5.15.json
+      deduplicate_sublevels: true
+      clean_build: ${{ inputs.clean_build }}
+      disable_bakasu: ${{ inputs.disable_bakasu }}
+      kernelsu_branch: ${{ needs.resolve-ksu-ref.outputs.sha || 'main' }}
+      version: ${{ inputs.version }}
+      build_time: ${{ inputs.build_time || '' }}
+      use_zram: ${{ inputs.use_zram }}
+      use_bbg: ${{ inputs.use_bbg }}
+      use_rekernel: ${{ inputs.use_rekernel }}
+      cancel_susfs: ${{ inputs.cancel_susfs }}
+      supp_op: ${{ inputs.supp_op }}
+      droidspaces: ${{ inputs.droidspaces }}
+      droidspaces_ntsync: ${{ inputs.droidspaces_ntsync }}
+      use_nomount: ${{ inputs.use_nomount }}
+      build_bypass: ${{ inputs.build_bypass }}
+      apply_custom_patches: ${{ inputs.apply_custom_patches }}
+      disable_werror: ${{ inputs.disable_werror }}
+      release_tag: ${{ inputs.release_type == 'Release' && needs.prepare-release.outputs.tag || '' }}
+      release_title: ${{ inputs.release_type == 'Release' && needs.prepare-release.outputs.title || '' }}
+      release_body_b64: ${{ inputs.release_type == 'Release' && needs.prepare-release.outputs.body_b64 || '' }}
+
+  # ==================== Android 14 - 6.1 构建 ====================
+  build-a14-6-1:
+    if: ${{ !cancelled() && needs.resolve-ksu-ref.result == 'success' && (needs.prepare-release.result == 'success' || needs.prepare-release.result == 'skipped') && !inputs.build_kernel_version && (inputs.build_target == 'android14-6.1' || inputs.build_target == 'all') }}
+    needs: [resolve-ksu-ref, prepare-release]
+    uses: ./.github/workflows/build-kmi.yml
+    secrets: inherit
+    with:
+      data_file: data/android14/6.1.json
+      deduplicate_sublevels: true
+      clean_build: ${{ inputs.clean_build }}
+      disable_bakasu: ${{ inputs.disable_bakasu }}
+      kernelsu_branch: ${{ needs.resolve-ksu-ref.outputs.sha || 'main' }}
+      version: ${{ inputs.version }}
+      build_time: ${{ inputs.build_time || '' }}
+      use_zram: ${{ inputs.use_zram }}
+      use_bbg: ${{ inputs.use_bbg }}
+      use_rekernel: ${{ inputs.use_rekernel }}
+      cancel_susfs: ${{ inputs.cancel_susfs }}
+      supp_op: ${{ inputs.supp_op }}
+      droidspaces: ${{ inputs.droidspaces }}
+      droidspaces_ntsync: ${{ inputs.droidspaces_ntsync }}
+      use_nomount: ${{ inputs.use_nomount }}
+      build_bypass: ${{ inputs.build_bypass }}
+      apply_custom_patches: ${{ inputs.apply_custom_patches }}
+      disable_werror: ${{ inputs.disable_werror }}
+      release_tag: ${{ inputs.release_type == 'Release' && needs.prepare-release.outputs.tag || '' }}
+      release_title: ${{ inputs.release_type == 'Release' && needs.prepare-release.outputs.title || '' }}
+      release_body_b64: ${{ inputs.release_type == 'Release' && needs.prepare-release.outputs.body_b64 || '' }}
+
+  # ==================== Android 15 - 6.6 构建 ====================
+  build-a15-6-6:
+    if: ${{ !cancelled() && needs.resolve-ksu-ref.result == 'success' && (needs.prepare-release.result == 'success' || needs.prepare-release.result == 'skipped') && !inputs.build_kernel_version && (inputs.build_target == 'android15-6.6' || inputs.build_target == 'all') }}
+    needs: [resolve-ksu-ref, prepare-release]
+    uses: ./.github/workflows/build-kmi.yml
+    secrets: inherit
+    with:
+      data_file: data/android15/6.6.json
+      deduplicate_sublevels: true
+      clean_build: ${{ inputs.clean_build }}
+      disable_bakasu: ${{ inputs.disable_bakasu }}
+      kernelsu_branch: ${{ needs.resolve-ksu-ref.outputs.sha || 'main' }}
+      version: ${{ inputs.version }}
+      build_time: ${{ inputs.build_time || '' }}
+      use_zram: ${{ inputs.use_zram }}
+      use_bbg: ${{ inputs.use_bbg }}
+      use_rekernel: ${{ inputs.use_rekernel }}
+      cancel_susfs: ${{ inputs.cancel_susfs }}
+      supp_op: ${{ inputs.supp_op }}
+      droidspaces: ${{ inputs.droidspaces }}
+      droidspaces_ntsync: ${{ inputs.droidspaces_ntsync }}
+      use_nomount: ${{ inputs.use_nomount }}
+      build_bypass: ${{ inputs.build_bypass }}
+      apply_custom_patches: ${{ inputs.apply_custom_patches }}
+      disable_werror: ${{ inputs.disable_werror }}
+      release_tag: ${{ inputs.release_type == 'Release' && needs.prepare-release.outputs.tag || '' }}
+      release_title: ${{ inputs.release_type == 'Release' && needs.prepare-release.outputs.title || '' }}
+      release_body_b64: ${{ inputs.release_type == 'Release' && needs.prepare-release.outputs.body_b64 || '' }}
+
+  # ==================== Android 16 - 6.12 构建 ====================
+  build-a16-6-12:
+    if: ${{ !cancelled() && needs.resolve-ksu-ref.result == 'success' && (needs.prepare-release.result == 'success' || needs.prepare-release.result == 'skipped') && !inputs.build_kernel_version && (inputs.build_target == 'android16-6.12' || inputs.build_target == 'all') }}
+    needs: [resolve-ksu-ref, prepare-release]
+    uses: ./.github/workflows/build-kmi.yml
+    secrets: inherit
+    with:
+      data_file: data/android16/6.12.json
+      deduplicate_sublevels: true
+      clean_build: ${{ inputs.clean_build }}
+      disable_bakasu: ${{ inputs.disable_bakasu }}
+      kernelsu_branch: ${{ needs.resolve-ksu-ref.outputs.sha || 'main' }}
+      version: ${{ inputs.version }}
+      build_time: ${{ inputs.build_time || '' }}
+      use_zram: ${{ inputs.use_zram }}
+      use_bbg: ${{ inputs.use_bbg }}
+      use_rekernel: ${{ inputs.use_rekernel }}
+      cancel_susfs: ${{ inputs.cancel_susfs }}
+      supp_op: ${{ inputs.supp_op }}
+      droidspaces: ${{ inputs.droidspaces }}
+      droidspaces_ntsync: ${{ inputs.droidspaces_ntsync }}
+      use_nomount: ${{ inputs.use_nomount }}
+      build_bypass: ${{ inputs.build_bypass }}
+      apply_custom_patches: ${{ inputs.apply_custom_patches }}
+      disable_werror: ${{ inputs.disable_werror }}
+      release_tag: ${{ inputs.release_type == 'Release' && needs.prepare-release.outputs.tag || '' }}
+      release_title: ${{ inputs.release_type == 'Release' && needs.prepare-release.outputs.title || '' }}
+      release_body_b64: ${{ inputs.release_type == 'Release' && needs.prepare-release.outputs.body_b64 || '' }}
+
+  # ==================== Android 17 - 6.18 构建 ====================
+  build-a17-6-18:
+    if: ${{ !cancelled() && needs.resolve-ksu-ref.result == 'success' && (needs.prepare-release.result == 'success' || needs.prepare-release.result == 'skipped') && !inputs.build_kernel_version && (inputs.build_target == 'android17-6.18' || inputs.build_target == 'all') }}
+    needs: [resolve-ksu-ref, prepare-release]
+    uses: ./.github/workflows/build-kmi.yml
+    secrets: inherit
+    with:
+      data_file: data/android17/6.18.json
+      deduplicate_sublevels: true
+      clean_build: ${{ inputs.clean_build }}
+      disable_bakasu: ${{ inputs.disable_bakasu }}
+      kernelsu_branch: ${{ needs.resolve-ksu-ref.outputs.sha || 'main' }}
+      version: ${{ inputs.version }}
+      build_time: ${{ inputs.build_time || '' }}
+      use_zram: ${{ inputs.use_zram }}
+      use_bbg: ${{ inputs.use_bbg }}
+      use_rekernel: ${{ inputs.use_rekernel }}
+      cancel_susfs: ${{ inputs.cancel_susfs }}
+      supp_op: ${{ inputs.supp_op }}
+      droidspaces: ${{ inputs.droidspaces }}
+      droidspaces_ntsync: ${{ inputs.droidspaces_ntsync }}
+      use_nomount: ${{ inputs.use_nomount }}
+      build_bypass: ${{ inputs.build_bypass }}
+      apply_custom_patches: ${{ inputs.apply_custom_patches }}
+      disable_werror: ${{ inputs.disable_werror }}
+      release_tag: ${{ inputs.release_type == 'Release' && needs.prepare-release.outputs.tag || '' }}
+      release_title: ${{ inputs.release_type == 'Release' && needs.prepare-release.outputs.title || '' }}
+      release_body_b64: ${{ inputs.release_type == 'Release' && needs.prepare-release.outputs.body_b64 || '' }}
+
+  # ==================== 收集补丁冲突文件 ====================
+  # 汇总所有构建任务中的 .rej 文件，方便调试补丁问题
+  collect-rejects:
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    needs:
+      - build-selected-kernels
+      - build-a12-5-10
+      - build-a13-5-10
+      - build-a13-5-15
+      - build-a14-5-15
+      - build-a14-6-1
+      - build-a15-6-6
+      - build-a16-6-12
+      - build-a17-6-18
+    steps:
+      - name: 下载冲突文件
+        uses: actions/download-artifact@v8
+        with:
+          path: ./downloaded-artifacts
+          pattern: '*-Rejects'
+
+      - name: 处理冲突文件
+        run: |
+          mkdir -p aio-rejects
+          for dir in ./downloaded-artifacts/*-Rejects; do
+            [ -d "$dir" ] || continue
+            dirname=$(basename "$dir")
+            original_name=${dirname%-Rejects}
+            mkdir -p "aio-rejects/$original_name"
+            cp -r "$dir/." "aio-rejects/$original_name/"
+          done
+          if [ "$(ls -A aio-rejects 2>/dev/null)" ]; then
+            cd aio-rejects && zip -r -q -9 ../AIO-REJ.zip . && cd ..
+          fi
+
+      - name: 上传汇总冲突文件
+        uses: actions/upload-artifact@v6
+        with:
+          name: AIO-REJ
+          path: AIO-REJ.zip
+          if-no-files-found: ignore
+
+  # ==================== 创建发布 ====================
+  # 当 release_type 不是 Actions 时，创建 GitHub Release
+  # 仅限原仓库运行，fork 仓库跳过此步骤
+  release:
+    if: ${{ always() && !cancelled() && needs.resolve-ksu-ref.result == 'success' && needs.prepare-release.result == 'success' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      actions: write
+    needs:
+      - resolve-ksu-ref
+      - prepare-release
+      - build-selected-kernels
+      - build-a12-5-10
+      - build-a13-5-10
+      - build-a13-5-15
+      - build-a14-5-15
+      - build-a14-6-1
+      - build-a15-6-6
+      - build-a16-6-12
+      - build-a17-6-18
+
+    # ==================== 环境变量 ====================
+    env:
+      GH_REPO: ${{ github.repository }}
+      REPO_OWNER: ${{ github.repository_owner }}
+      REPO_NAME: ${{ github.event.repository.name }}
+      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      BUILD_MODE: ${{ inputs.clean_build && 'Clean' || inputs.disable_bakasu && 'NoKSU' || 'BakaSU' }}
+      NOTIFY_SUSFS_STATUS: ${{ inputs.clean_build != true && inputs.disable_bakasu != true && inputs.cancel_susfs != true && inputs.build_target == 'android17-6.18' && 'auto-skipped (Android 17/6.18)' || inputs.clean_build != true && inputs.disable_bakasu != true && inputs.cancel_susfs != true && inputs.build_target == 'all' && 'enabled (Android 17/6.18 auto-skipped)' || inputs.clean_build != true && inputs.disable_bakasu != true && inputs.cancel_susfs != true && 'true' || 'false' }}
+      NOTIFY_ZRAM_STATUS: ${{ inputs.clean_build != true && inputs.use_zram && inputs.build_target == 'android17-6.18' && 'auto-skipped (Android 17/6.18)' || inputs.clean_build != true && inputs.use_zram && inputs.build_target == 'all' && 'enabled (Android 17/6.18 auto-skipped)' || inputs.clean_build != true && inputs.use_zram && 'true' || 'false' }}
+      NOTIFY_REKERNEL_STATUS: ${{ inputs.clean_build != true && inputs.use_rekernel && inputs.build_target == 'android17-6.18' && 'auto-skipped (Android 17/6.18)' || inputs.clean_build != true && inputs.use_rekernel && inputs.build_target == 'all' && 'enabled (Android 17/6.18 auto-skipped)' || inputs.clean_build != true && inputs.use_rekernel && 'true' || 'false' }}
+
+    steps:
+      - name: 验证构建状态
+        run: |
+          failed=0
+          check_build() {
+            local selected="$1" job_name="$2" result="$3"
+            if [[ "$selected" == "true" && "$result" != "success" ]]; then
+              echo "选中的构建任务 $job_name 失败 (结果: $result)"
+              failed=1
+            fi
+          }
+          if [ "${{ inputs.build_kernel_version }}" = "true" ]; then
+            check_build "true" "build-selected-kernels" "${{ needs.build-selected-kernels.result }}"
+          else
+            check_build "${{ inputs.build_target == 'android12-5.10' || inputs.build_target == 'all' }}" "build-a12-5-10" "${{ needs.build-a12-5-10.result }}"
+            check_build "${{ inputs.build_target == 'android13-5.10' || inputs.build_target == 'all' }}" "build-a13-5-10" "${{ needs.build-a13-5-10.result }}"
+            check_build "${{ inputs.build_target == 'android13-5.15' || inputs.build_target == 'all' }}" "build-a13-5-15" "${{ needs.build-a13-5-15.result }}"
+            check_build "${{ inputs.build_target == 'android14-5.15' || inputs.build_target == 'all' }}" "build-a14-5-15" "${{ needs.build-a14-5-15.result }}"
+            check_build "${{ inputs.build_target == 'android14-6.1' || inputs.build_target == 'all' }}" "build-a14-6-1" "${{ needs.build-a14-6-1.result }}"
+            check_build "${{ inputs.build_target == 'android15-6.6' || inputs.build_target == 'all' }}" "build-a15-6-6" "${{ needs.build-a15-6-6.result }}"
+            check_build "${{ inputs.build_target == 'android16-6.12' || inputs.build_target == 'all' }}" "build-a16-6-12" "${{ needs.build-a16-6-12.result }}"
+            check_build "${{ inputs.build_target == 'android17-6.18' || inputs.build_target == 'all' }}" "build-a17-6-18" "${{ needs.build-a17-6-18.result }}"
+          fi
+          [[ "$failed" -ne 0 ]] && exit 1 || true
+
+      - name: 复用预生成发布信息
+        env:
+          BODY_B64: ${{ needs.prepare-release.outputs.body_b64 }}
+        run: |
+          NEW_TAG="${{ needs.prepare-release.outputs.tag }}"
+          echo "NEW_TAG=$NEW_TAG" >> "$GITHUB_ENV"
+          echo "RELEASE_NAME=${{ needs.prepare-release.outputs.title }}" >> "$GITHUB_ENV"
+          if [ "${{ inputs.release_type }}" != "Release" ] && [ -n "$BODY_B64" ]; then
+            printf '%s' "$BODY_B64" | base64 -d | gunzip > release_body.md
+          fi
+          echo "使用标签: $NEW_TAG"
 
       - name: 下载构建产物
+        if: inputs.release_type != 'Release'
         uses: actions/download-artifact@v8
         with:
           path: ./downloaded-artifacts
 
       - name: 验证发布产物
+        if: inputs.release_type != 'Release'
         run: |
           KERNEL_COUNT=$(find ./downloaded-artifacts -type f -path './downloaded-artifacts/*_kernel-*/*' -name '*AnyKernel3.zip' | wc -l)
           if [ "$KERNEL_COUNT" -eq 0 ]; then
@@ -875,7 +1018,18 @@ jobs:
           fi
           echo "内核包数量: $KERNEL_COUNT"
 
+      - name: 验证直传发布产物
+        if: inputs.release_type == 'Release'
+        run: |
+          KERNEL_COUNT=$(gh release view "$NEW_TAG" --json assets --jq '[.assets[].name | select(endswith("AnyKernel3.zip"))] | length')
+          if [ "$KERNEL_COUNT" -eq 0 ]; then
+            echo "::error::未找到已直传到 Release 的内核 AnyKernel3 包。"
+            exit 1
+          fi
+          echo "直传内核包数量: $KERNEL_COUNT"
+
       - name: 创建 GitHub Release
+        if: inputs.release_type != 'Release'
         run: |
           PRERELEASE_FLAG=""
           if [ "${{ inputs.release_type }}" == "Pre-Release" ]; then
@@ -890,6 +1044,7 @@ jobs:
             $PRERELEASE_FLAG
 
       - name: 上传内核产物
+        if: inputs.release_type != 'Release'
         run: |
           for file in ./downloaded-artifacts/*_kernel-*/*; do
             [ -d "$file" ] && continue
@@ -910,13 +1065,14 @@ jobs:
           echo "- **链接**: https://github.com/$REPO_OWNER/$REPO_NAME/releases/tag/$NEW_TAG" >> $GITHUB_STEP_SUMMARY
 
       - name: 发送 Telegram 频道通知
+        if: ${{ github.repository == 'zhuzhuzihan/GKI_BakaSU_SUSFS' && !inputs.build_kernel_version }}
         env:
           BOT_TOKEN: ${{ secrets.BOT_TOKEN }}
           CHAT_ID: ${{ secrets.CHAT_ID }}
         run: |
           set -euo pipefail
 
-          INPUT_COMMIT="${KSU_REF:-}"
+          INPUT_COMMIT="${KSU_REF:-${{ needs.resolve-ksu-ref.outputs.sha }}}"
           INPUT_COMMIT="${INPUT_COMMIT:0:7}"
           if [ -z "$INPUT_COMMIT" ]; then INPUT_COMMIT="未集成"; fi
           WORKFLOW_COMMIT="${GITHUB_SHA:0:7}"
@@ -953,6 +1109,7 @@ jobs:
             --data-urlencode text="${TEXT}"
             
       - name: 发送 Telegram 社区群组通知
+        if: ${{ github.repository == 'zhuzhuzihan/GKI_BakaSU_SUSFS' && !inputs.build_kernel_version }}
         env:
           BOT_TOKEN: ${{ secrets.BOT_TOKEN }}
           CHAT_ID_2: ${{ secrets.CHAT_ID_2 }}
@@ -960,7 +1117,7 @@ jobs:
         run: |
           set -euo pipefail
 
-          INPUT_COMMIT="${KSU_REF:-}"
+          INPUT_COMMIT="${KSU_REF:-${{ needs.resolve-ksu-ref.outputs.sha }}}"
           INPUT_COMMIT="${INPUT_COMMIT:0:7}"
           if [ -z "$INPUT_COMMIT" ]; then INPUT_COMMIT="未集成"; fi
           WORKFLOW_COMMIT="${GITHUB_SHA:0:7}"
