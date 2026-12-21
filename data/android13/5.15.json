@@ -181,7 +181,7 @@
     {
       "date": "2026-03",
       "kernel": "5.15.197",
-      "revision": "r19"
+      "revision": "r20"
     },
     {
       "date": "2026-06",
@@ -191,12 +191,12 @@
     {
       "date": "2026-09",
       "kernel": "5.15.211",
-      "revision": "r6"
+      "revision": "r7"
     },
     {
       "date": "2026-12",
       "kernel": "5.15.223",
-      "revision": "r1"
+      "revision": "r2"
     }
   ]
 }
