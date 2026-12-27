@@ -865,10 +865,13 @@ jobs:
         uses: actions/download-artifact@v8
         with:
           path: ./downloaded-artifacts
+          pattern: '*-AnyKernel3.zip'
+          merge-multiple: true
+          skip-decompress: true
 
       - name: 验证发布产物
         run: |
-          KERNEL_COUNT=$(find ./downloaded-artifacts -type f -path './downloaded-artifacts/*_kernel-*/*' -name '*AnyKernel3.zip' | wc -l)
+          KERNEL_COUNT=$(find ./downloaded-artifacts -maxdepth 2 -type f -name '*-AnyKernel3.zip' | wc -l)
           if [ "$KERNEL_COUNT" -eq 0 ]; then
             echo "::error::未找到可发布的内核 AnyKernel3 包。"
             exit 1
@@ -891,12 +894,10 @@ jobs:
 
       - name: 上传内核产物
         run: |
-          for file in ./downloaded-artifacts/*_kernel-*/*; do
-            [ -d "$file" ] && continue
-            [[ "$file" == *-Rejects/* ]] && continue
+          while IFS= read -r -d '' file; do
             echo "上传 $file..."
             gh release upload "$NEW_TAG" "$file"
-          done
+          done < <(find ./downloaded-artifacts -maxdepth 2 -type f -name '*-AnyKernel3.zip' -print0)
 
       - name: 将发布由draft转换为publish状态
         run: |

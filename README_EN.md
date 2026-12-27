@@ -27,7 +27,7 @@ Build Android GKI kernels in the cloud with GitHub Actions. The default build in
 | **BakaSU** | A KernelSU fork that provides root. |
 | **SUSFS** | Kernel patches that hide root and filesystem traces. It does not guarantee passing every detection. |
 | **AnyKernel3** | A flashable kernel ZIP format. This is the actual output, not a `boot.img`. |
-| **Artifacts** | Files produced by an Actions run. GitHub wraps them in an outer ZIP, so you need to extract that layer first. |
+| **Artifacts** | Files produced by an Actions run. Kernel artifacts are directly flashable `...-AnyKernel3.zip` files with no extra outer ZIP to extract. |
 
 ## Before you start: identify your KMI (most important)
 
@@ -100,7 +100,7 @@ Use this if you know your full kernel version, for example `uname -r` shows `6.6
 | Other feature switches | Keep the defaults for the first build | Defaults |
 
 4. **Click Run workflow.** This mode produces **exactly one job**, usually named like `6.6.92-android15-2025-07`.
-5. **Download the output.** When the run finishes, open **Artifacts** at the bottom of the run page and download `BakaSU_kernel-...`. Extract the outer ZIP and flash the `...-AnyKernel3.zip` inside. See [After the build](#after-the-build-download-extract-flash).
+5. **Download the output.** When the run finishes, open **Artifacts** at the bottom of the run page and download `...-AnyKernel3.zip`. It is ready to flash directly without extracting. See [After the build](#after-the-build-download-and-flash).
 
 > **Why can `build_target` be ignored?** Once `build_kernel_version` is checked, the main workflow takes the version-filter path and does not use `build_target`. Leaving it at `all` will not trigger a full build.
 
@@ -172,20 +172,20 @@ For LTS: set `os_patch_level` to `lts` and normally leave `revision` empty (chec
 
 `sub_level` also accepts `X`, which follows the current source of the selected branch. The artifact name will contain `X`, which is less precise than a numeric version; use a number when possible.
 
-## After the build: download, extract, flash
+## After the build: download and flash
 
 ### Find the right file
 
-Actions artifact names usually look like this:
+Kernel Actions artifacts are uploaded directly as standard AnyKernel3 ZIP files (without an extra outer ZIP):
 
-| Case | Artifact name | After extracting the outer ZIP |
-|---|---|---|
-| Normal build | `BakaSU_kernel-android15-6.6.92-2025-07` | `android15-6.6.92-2025-07-BakaSU-AnyKernel3.zip` |
-| With revision | `BakaSU_kernel-android13-5.10.198-2023-12-r7` | `android13-5.10.198-2023-12-r7-BakaSU-AnyKernel3.zip` |
-| BakaSU disabled | `NoKSU_kernel-android15-6.6.92-2025-07` | `android15-6.6.92-2025-07-NoKSU-AnyKernel3.zip` |
-| Clean build | `Clean_kernel-android15-6.6.92-2025-07` | `android15-6.6.92-2025-07-Clean-AnyKernel3.zip` |
+| Case | Artifact / File name |
+|---|---|
+| Normal build | `android15-6.6.92-2025-07-BakaSU-AnyKernel3.zip` |
+| With revision | `android13-5.10.198-2023-12-r7-BakaSU-AnyKernel3.zip` |
+| BakaSU disabled | `android15-6.6.92-2025-07-NoKSU-AnyKernel3.zip` |
+| Clean build | `android15-6.6.92-2025-07-Clean-AnyKernel3.zip` |
 
-The **Artifacts download is always a ZIP**. Extract only that outer layer; the `...-AnyKernel3.zip` inside is the flashable package. **Do not extract the AK3 ZIP itself.** Artifacts may expire, so download them soon after the run.
+The downloaded `...-AnyKernel3.zip` is **ready to flash directly — do not extract it**. Artifacts may expire, so download them soon after the run.
 
 `AIO-REJ` is a collection of `.rej` patch-conflict files for maintainers, not a kernel package. The `...-Rejects` artifacts are the same thing and can be ignored.
 
@@ -195,7 +195,7 @@ If `build_bypass` is enabled, the AK3 ZIP contains both the normal `Image` and a
 
 1. Confirm that the KMI and kernel series match the artifact; the same sublevel as your device is best. Do not judge compatibility from a version number such as `6.6.xxx` alone.
 2. Back up your current boot image and make sure you can restore it with fastboot or Recovery.
-3. Flash the inner `...-AnyKernel3.zip` with Recovery or an AnyKernel3-compatible kernel flasher.
+3. Flash the downloaded `...-AnyKernel3.zip` directly with Recovery or an AnyKernel3-compatible kernel flasher (such as BakaSU Manager).
 4. Reboot. The first boot may take a little longer than usual.
 5. For a normal build, install the [BakaSU manager](https://github.com/Baka-SU/BakaSU) after booting and confirm root works. If you need the SUSFS module, you can install the [ksu_module_susfs](https://github.com/sidex15/ksu_module_susfs) recommended in the release notes; if you need NoMount, install the [NoMount module](https://github.com/maxsteeel/nomount). A build with `disable_bakasu` skips this step and does not include SUSFS.
 
@@ -279,7 +279,7 @@ Open the failed job and expand the red step to read the log. For a custom build,
 Matrix jobs are independent. Go back to the run summary and download Artifacts from the successful jobs; use the failed job logs to identify the affected version.
 
 **The downloaded ZIP cannot be flashed.**  
-Extract the outer ZIP downloaded from GitHub first; the `...-AnyKernel3.zip` inside is the flashable package. Do not extract the AK3 ZIP.
+Make sure you downloaded `...-AnyKernel3.zip` (not `AIO-REJ` or `...-Rejects`), that the file is complete, and **do not extract it**. (Only older builds wrapped the package in an outer ZIP.)
 
 **Should I choose `android13-5.15` or `android14-5.15`?**  
 Look at the `androidXX` part of `uname -r`, not the Android version. An Android 14 phone may also use a 6.1 kernel.
