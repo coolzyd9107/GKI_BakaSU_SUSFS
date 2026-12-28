@@ -176,22 +176,22 @@
     {
       "date": "2025-12",
       "kernel": "5.15.194",
-      "revision": "r13"
+      "revision": "r14"
     },
     {
       "date": "2026-03",
       "kernel": "5.15.197",
-      "revision": "r20"
+      "revision": "r21"
     },
     {
       "date": "2026-06",
       "kernel": "5.15.206",
-      "revision": "r7"
+      "revision": "r8"
     },
     {
       "date": "2026-09",
       "kernel": "5.15.211",
-      "revision": "r7"
+      "revision": "r8"
     },
     {
       "date": "2026-12",
