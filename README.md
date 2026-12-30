@@ -27,7 +27,7 @@
 | **BakaSU** | KernelSU 的一个分支，用来提供 root。 |
 | **SUSFS** | 一套内核补丁，用来隐藏 root 和文件系统痕迹。不保证绕过所有检测。 |
 | **AnyKernel3** | 一种可以直接刷入的内核 ZIP。产物就是这个，不是 `boot.img`。 |
-| **Artifacts** | Actions 跑完后生成的文件。GitHub 会在外面再套一层 ZIP，需要先解压外层。 |
+| **Artifacts** | Actions 跑完后生成的文件。内核产物直接就是可刷入的 `...-AnyKernel3.zip`，无需再解压外层。 |
 
 ## 开始前：确认手机的 KMI（最重要）
 
@@ -100,7 +100,7 @@ KMI 可以理解成 **Android 版本 + 内核系列**，例如 `android15-6.6`�
 | 其他功能开关 | 首次构建保持默认 | 默认 |
 
 4. **点 Run workflow。** 这个模式只会跑 **1 个 job**，名字类似 `6.6.92-android15-2025-07`。
-5. **下载产物。** 跑完后在运行页底部 **Artifacts** 下载 `BakaSU_kernel-...`，解压外层，刷里面的 `...-AnyKernel3.zip`。具体见[下载与刷入](#跑完之后下载解压刷入)。
+5. **下载产物。** 跑完后在运行页底部 **Artifacts** 下载 `...-AnyKernel3.zip`，直接刷入即可，无需再解压。具体见[下载与刷入](#跑完之后下载与刷入)。
 
 > **为什么 `build_target` 可以不管？** 勾选 `build_kernel_version` 后，主工作流走版本筛选分支，`build_target` 不参与选择。保持默认 `all` 不会触发全量构建，可以放心。
 
@@ -172,20 +172,20 @@ LTS 目标：`os_patch_level` 填 `lts`，`revision` 一般清空（看 JSON 的
 
 `sub_level` 也可以填 `X`，表示跟随所选分支当前源码；产物名字会带 `X`，不如数字版本明确，能用数字就用数字。
 
-## 跑完之后：下载、解压、刷入
+## 跑完之后：下载与刷入
 
 ### 找到正确的文件
 
-Actions 的 Artifact 名称通常长这样：
+Actions 的内核 Artifact 直接以标准 AnyKernel3 ZIP 文件上传，名称通常长这样：
 
-| 情况 | Artifact 名称 | 解压外层后，里面是 |
-|---|---|---|
-| 普通构建 | `BakaSU_kernel-android15-6.6.92-2025-07` | `android15-6.6.92-2025-07-BakaSU-AnyKernel3.zip` |
-| 带 revision | `BakaSU_kernel-android13-5.10.198-2023-12-r7` | `android13-5.10.198-2023-12-r7-BakaSU-AnyKernel3.zip` |
-| 禁用 BakaSU | `NoKSU_kernel-android15-6.6.92-2025-07` | `android15-6.6.92-2025-07-NoKSU-AnyKernel3.zip` |
-| Clean build | `Clean_kernel-android15-6.6.92-2025-07` | `android15-6.6.92-2025-07-Clean-AnyKernel3.zip` |
+| 情况 | Artifact / 文件名 |
+|---|---|
+| 普通构建 | `android15-6.6.92-2025-07-BakaSU-AnyKernel3.zip` |
+| 带 revision | `android13-5.10.198-2023-12-r7-BakaSU-AnyKernel3.zip` |
+| 禁用 BakaSU | `android15-6.6.92-2025-07-NoKSU-AnyKernel3.zip` |
+| Clean build | `android15-6.6.92-2025-07-Clean-AnyKernel3.zip` |
 
-GitHub 的 **Artifacts 下载下来是一个 ZIP**；只解压这一层，里面那个 `...-AnyKernel3.zip` 才是刷机包。**AK3 ZIP 本身不要再解压。** Artifacts 可能会过期，建议跑完尽快下载。
+下载下来的 `...-AnyKernel3.zip` **直接就是可刷入的 AnyKernel3 刷机包，不要再解压**。Artifacts 可能会过期，建议跑完尽快下载。
 
 `AIO-REJ` 是所有 `.rej` 补丁冲突文件的汇总，给维护者排查补丁用，不是内核包；`...-Rejects` 同理，也可以忽略。
 
@@ -195,7 +195,7 @@ GitHub 的 **Artifacts 下载下来是一个 ZIP**；只解压这一层，里面
 
 1. 确认设备的 KMI 和内核系列都和产物匹配，最好用和设备相同的子版本；不要只看 `6.6.xxx` 这种版本号。
 2. 备份当前 boot 镜像，并确认自己能用 fastboot 或 Recovery 刷回去。
-3. 用 Recovery，或支持 AnyKernel3 的刷写工具，刷入里面那个 `...-AnyKernel3.zip`。
+3. 用 Recovery，或支持 AnyKernel3 的刷写工具（如 BakaSU 管理器），直接刷入下载的 `...-AnyKernel3.zip`。
 4. 重启。第一次开机可能比平时久一点。
 5. 普通构建开机后安装 [BakaSU 管理器](https://github.com/Baka-SU/BakaSU)，确认 root 授权正常。需要 SUSFS 模块时，可以安装发布说明推荐的 [ksu_module_susfs](https://github.com/sidex15/ksu_module_susfs)；需要 NoMount 时安装 [NoMount 模块](https://github.com/maxsteeel/nomount)。勾了 `disable_bakasu` 的构建跳过这一步，也不会有 SUSFS。
 
@@ -280,7 +280,7 @@ GitHub 的 **Artifacts 下载下来是一个 ZIP**；只解压这一层，里面
 矩阵 job 是独立的。回到运行摘要页，下载成功 job 的 Artifacts；失败 job 的日志用来定位具体版本。
 
 **下载的 ZIP 刷不了？**  
-先解压 GitHub 下载的外层 ZIP；里面那个 `...-AnyKernel3.zip` 才是刷机包。AK3 ZIP 不要再解压。
+确认下载的是 `...-AnyKernel3.zip`（不是 `AIO-REJ` 或 `...-Rejects`），且文件完整未损坏、**不要再解压**；如果是旧版构建产出的套壳压缩包，需先解压外层再刷里面的 `...-AnyKernel3.zip`。
 
 **5.15 到底选 `android13-5.15` 还是 `android14-5.15`？**  
 看 `uname -r` 里的 `androidXX`，不要看 Android 版本号。Android 14 的手机也可能用 6.1 内核。
